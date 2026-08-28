@@ -1,0 +1,120 @@
+# NevuTek — Coolify deployment compose.
+#
+# Based on Coolify's one-click Chatwoot service template, with three changes:
+#   1. `chatwoot` and `sidekiq` build the NevuTek image from this repo instead
+#      of pulling `chatwoot/chatwoot:latest` (Coolify builds it on the server).
+#   2. `RAILS_SERVE_STATIC_FILES=true` so the injected NevuTek theme CSS and
+#      brand assets under /app/public are actually served.
+#   3. App healthchecks omitted (the template's sidekiq healthcheck reports a
+#      false "unhealthy"); postgres/redis healthchecks are kept.
+#
+# Coolify auto-generates the $SERVICE_* magic values (secrets, db user/pass).
+# Deploy as a "Docker Compose" resource pointing at this file in the public repo.
+
+services:
+  chatwoot:
+    build: &nevutek-build
+      context: .
+      dockerfile: nevutek-overlay/Dockerfile
+    image: nevutek-chatwoot:latest
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - SECRET_KEY_BASE=$SERVICE_PASSWORD_CHATWOOT
+      - 'FRONTEND_URL=${FRONTEND_URL:-http://169.58.175.71:3000}'
+      - 'DEFAULT_LOCALE=${CHATWOOT_DEFAULT_LOCALE:-es}'
+      - FORCE_SSL=false
+      - ENABLE_ACCOUNT_SIGNUP=false
+      - RAILS_SERVE_STATIC_FILES=true
+      - 'REDIS_URL=redis://default@redis:6379'
+      - REDIS_PASSWORD=$SERVICE_PASSWORD_REDIS
+      - REDIS_OPENSSL_VERIFY_MODE=none
+      - 'POSTGRES_DATABASE=${POSTGRES_DB:-chatwoot}'
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USERNAME=$SERVICE_USER_POSTGRES
+      - POSTGRES_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+      - 'RAILS_MAX_THREADS=${RAILS_MAX_THREADS:-5}'
+      - NODE_ENV=production
+      - RAILS_ENV=production
+      - INSTALLATION_ENV=docker
+      - ACTIVE_STORAGE_SERVICE=local
+      - CW_EDITION=ee
+      - CW_DASHBOARD_SCRIPTS=true
+    ports:
+      - '3000:3000'
+    entrypoint: docker/entrypoints/rails.sh
+    command: 'sh -c "bundle exec rails db:chatwoot_prepare && bundle exec rails s -p 3000 -b 0.0.0.0"'
+    volumes:
+      - 'rails-data:/app/storage'
+
+  sidekiq:
+    build: *nevutek-build
+    image: nevutek-chatwoot:latest
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - SECRET_KEY_BASE=$SERVICE_PASSWORD_CHATWOOT
+      - 'FRONTEND_URL=${FRONTEND_URL:-http://169.58.175.71:3000}'
+      - 'DEFAULT_LOCALE=${CHATWOOT_DEFAULT_LOCALE:-es}'
+      - FORCE_SSL=false
+      - ENABLE_ACCOUNT_SIGNUP=false
+      - RAILS_SERVE_STATIC_FILES=true
+      - 'REDIS_URL=redis://default@redis:6379'
+      - REDIS_PASSWORD=$SERVICE_PASSWORD_REDIS
+      - REDIS_OPENSSL_VERIFY_MODE=none
+      - 'POSTGRES_DATABASE=${POSTGRES_DB:-chatwoot}'
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USERNAME=$SERVICE_USER_POSTGRES
+      - POSTGRES_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+      - 'RAILS_MAX_THREADS=${RAILS_MAX_THREADS:-5}'
+      - NODE_ENV=production
+      - RAILS_ENV=production
+      - INSTALLATION_ENV=docker
+      - ACTIVE_STORAGE_SERVICE=local
+      - CW_EDITION=ee
+      - CW_DASHBOARD_SCRIPTS=true
+    command: bundle exec sidekiq -C config/sidekiq.yml
+
+  postgres:
+    image: 'pgvector/pgvector:pg12'
+    restart: always
+    volumes:
+      - 'postgres-data:/var/lib/postgresql/data'
+    environment:
+      - 'POSTGRES_DB=${POSTGRES_DB:-chatwoot}'
+      - POSTGRES_USER=$SERVICE_USER_POSTGRES
+      - POSTGRES_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U $SERVICE_USER_POSTGRES -d chatwoot -h 127.0.0.1'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: 'redis:alpine'
+    restart: always
+    command:
+      - sh
+      - '-c'
+      - 'redis-server --requirepass "$SERVICE_PASSWORD_REDIS"'
+    volumes:
+      - 'redis-data:/data'
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - '-a'
+        - $SERVICE_PASSWORD_REDIS
+        - PING
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  rails-data: null
+  postgres-data: null
+  redis-data: null
