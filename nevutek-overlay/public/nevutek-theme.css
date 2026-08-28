@@ -1,0 +1,272 @@
+/*
+ * NevuTek theme — additive override of Chatwoot's design tokens.
+ *
+ * Loaded AFTER the compiled app CSS as an unlayered stylesheet, so these rules
+ * win the cascade over Chatwoot's `@layer base` definitions. No Chatwoot source
+ * file is edited.
+ *
+ * TWO working modes:
+ *   :root  -> LIGHT mode. Chatwoot's light neutrals are kept intact; only the
+ *             blue brand accent is rebranded to NevuTek black/graphite.
+ *   .dark  -> DARK mode. Full NevuTek "Starlink" black canvas + silver accent.
+ *
+ * Brand palette:
+ *   silver  #C9CDD3   ink #0A0A0A   near-white #FAFAFA
+ */
+
+:root {
+  --nevutek-ink: #0a0a0a;
+  --nevutek-silver: #c9cdd3;
+  --nevutek-graphite: #1c1c1c;
+}
+
+/* =========================================================================
+ * LIGHT MODE (:root) — keep Chatwoot's light surfaces, rebrand blue -> mono.
+ * Only the blue ramp (accents/links/rings) is neutralized to graphite.
+ * ========================================================================= */
+:root {
+  --blue-1: 250 250 250;
+  --blue-2: 245 245 245;
+  --blue-3: 237 237 237;
+  --blue-4: 224 224 224;
+  --blue-5: 209 209 209;
+  --blue-6: 189 189 189;
+  --blue-7: 158 158 158;
+  --blue-8: 110 110 110;
+  --blue-9: 26 26 26;
+  --blue-10: 20 20 20;
+  --blue-11: 24 24 24;
+  --blue-12: 10 10 10;
+  --text-blue: 20 20 20;
+  --border-blue-strong: 26 26 26;
+  --border-blue: 26, 26, 26, 0.4;
+  --solid-blue: 235 235 235;
+  --solid-blue-2: 248 248 248;
+}
+
+/* =========================================================================
+ * DARK MODE (.dark) — NevuTek black Starlink canvas.
+ * ========================================================================= */
+.dark {
+  /* Neutral backbone (slate) */
+  --slate-1: 10 10 10;
+  --slate-2: 18 18 18;
+  --slate-3: 26 26 26;
+  --slate-4: 32 32 32;
+  --slate-5: 38 38 38;
+  --slate-6: 46 46 46;
+  --slate-7: 58 58 58;
+  --slate-8: 74 74 74;
+  --slate-9: 110 110 110;
+  --slate-10: 130 130 130;
+  --slate-11: 161 161 161;
+  --slate-12: 250 250 250;
+
+  /* Neutral backbone (gray) */
+  --gray-1: 10 10 10;
+  --gray-2: 18 18 18;
+  --gray-3: 26 26 26;
+  --gray-4: 32 32 32;
+  --gray-5: 38 38 38;
+  --gray-6: 46 46 46;
+  --gray-7: 58 58 58;
+  --gray-8: 74 74 74;
+  --gray-9: 110 110 110;
+  --gray-10: 130 130 130;
+  --gray-11: 161 161 161;
+  --gray-12: 250 250 250;
+
+  /* Blue ramp -> silver/chrome accent */
+  --blue-1: 12 12 12;
+  --blue-2: 16 16 16;
+  --blue-3: 22 22 22;
+  --blue-4: 30 30 30;
+  --blue-5: 40 40 40;
+  --blue-6: 54 54 54;
+  --blue-7: 78 78 78;
+  --blue-8: 120 120 120;
+  --blue-9: 201 205 211;
+  --blue-10: 214 218 224;
+  --blue-11: 201 205 211;
+  --blue-12: 240 242 245;
+  --text-blue: 201 205 211;
+
+  /* Semantic surfaces */
+  --background-color: 10 10 10;
+  --surface-1: 13 13 13;
+  --surface-2: 18 18 18;
+  --surface-active: 32 32 32;
+  --background-input-box: 255, 255, 255, 0.03;
+  --card-color: 18 18 18;
+  --solid-1: 13 13 13;
+  --solid-2: 26 26 26;
+  --solid-3: 38 38 38;
+  --solid-active: 46 46 46;
+  --solid-blue: 34 34 34;
+  --solid-blue-2: 20 20 20;
+
+  /* Borders */
+  --border-weak: 31 31 31;
+  --border-strong: 46 46 46;
+  --border-container: 36 36 36;
+  --border-blue-strong: 201 205 211;
+  --border-blue: 201, 205, 211, 0.4;
+
+  /* Buttons / labels / overlays */
+  --button-color: 26 26 26;
+  --button-hover-color: 255, 255, 255, 0.06;
+  --label-background: 26 26 26;
+  --label-border: 255, 255, 255, 0.05;
+  --overlay: 0, 0, 0, 0.55;
+  --overlay-avatar: 0, 0, 0, 0.05;
+
+  /* Alpha washes (hover/selected) */
+  --alpha-1: 26, 26, 26, 0.8;
+  --alpha-2: 255, 255, 255, 0.06;
+  --alpha-3: 18, 18, 18, 0.95;
+  --black-alpha-1: 0, 0, 0, 0.35;
+  --black-alpha-2: 0, 0, 0, 0.2;
+  --white-alpha: 255, 255, 255, 0.1;
+}
+
+/* =========================================================================
+ * Brand accent — `n-brand` is a hardcoded hex (#2781F6) in theme/colors.js,
+ * not a CSS variable, so it is overridden at the utility-class level per mode.
+ *   LIGHT: black button + white label (default `text-white` stays)
+ *   DARK : white button + dark label (inverted, Starlink style)
+ * ========================================================================= */
+.bg-n-brand {
+  background-color: var(--nevutek-ink) !important;
+}
+.dark .bg-n-brand {
+  background-color: #fafafa !important;
+}
+.dark .bg-n-brand.text-white {
+  color: var(--nevutek-ink) !important;
+}
+.text-n-brand {
+  color: var(--nevutek-ink) !important;
+}
+.dark .text-n-brand {
+  color: var(--nevutek-silver) !important;
+}
+.border-n-brand {
+  border-color: var(--nevutek-ink) !important;
+}
+.dark .border-n-brand {
+  border-color: var(--nevutek-silver) !important;
+}
+
+/* =========================================================================
+ * Legacy `woot` palette + `text-link` custom utility — both resolve to the
+ * hardcoded Radix blue, not CSS variables. Rebrand to mono per mode.
+ * ========================================================================= */
+.text-link,
+.text-woot-300,
+.text-woot-400,
+.text-woot-500,
+.text-woot-600,
+.text-woot-700,
+.text-woot-800 {
+  color: var(--nevutek-ink) !important;
+}
+.dark .text-link,
+.dark .text-woot-300,
+.dark .text-woot-400,
+.dark .text-woot-500,
+.dark .text-woot-600,
+.dark .text-woot-700,
+.dark .text-woot-800 {
+  color: var(--nevutek-silver) !important;
+}
+.text-link:hover {
+  color: #000 !important;
+}
+.dark .text-link:hover {
+  color: #fff !important;
+}
+.bg-woot-500,
+.bg-woot-600,
+.bg-woot-700 {
+  background-color: var(--nevutek-ink) !important;
+}
+.dark .bg-woot-500,
+.dark .bg-woot-600,
+.dark .bg-woot-700 {
+  background-color: #fafafa !important;
+}
+.dark .bg-woot-500.text-white,
+.dark .bg-woot-600.text-white,
+.dark .bg-woot-700.text-white {
+  color: var(--nevutek-ink) !important;
+}
+.ring-woot-500 {
+  --tw-ring-color: var(--nevutek-ink) !important;
+}
+.dark .ring-woot-500 {
+  --tw-ring-color: var(--nevutek-silver) !important;
+}
+.border-woot-500 {
+  border-color: var(--nevutek-ink) !important;
+}
+.dark .border-woot-500 {
+  border-color: var(--nevutek-silver) !important;
+}
+
+/* =========================================================================
+ * Auth pages (login / reset / onboarding / super-admin sign-in) render the
+ * brand logo at h-8 (32px) — too small for the NevuTek badge. Enlarge only
+ * inside the full-screen auth layout; the dashboard sidebar logo is untouched.
+ * ========================================================================= */
+main[class*='min-h-screen'] img[src*='/brand-assets/'] {
+  height: 9rem !important;
+  width: auto !important;
+}
+
+/* =========================================================================
+ * SUPER-ADMIN CONSOLE (administrate gem) — scoped to `.nevutek-admin` on the
+ * console <body> (added by the layout overlay). The console's compiled CSS
+ * uses the brand blue #2781F6 as literal hex via `n-brand` utility classes;
+ * they are rebranded to NevuTek black here. Ruby red (destructive actions) is
+ * left untouched so "Destroy" stays a clear warning.
+ * ========================================================================= */
+.nevutek-admin [class*='bg-n-brand'],
+.nevutek-admin [class*='bg-[#2781F6]'] {
+  background-color: var(--nevutek-ink) !important;
+}
+.nevutek-admin [class*='bg-n-brand/'] {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+.nevutek-admin [class*='text-n-brand'],
+.nevutek-admin [class*='text-[#2781F6]'] {
+  color: var(--nevutek-ink) !important;
+}
+.nevutek-admin [class*='border-n-brand'],
+.nevutek-admin [class*='border-[#2781F6]'] {
+  border-color: var(--nevutek-ink) !important;
+}
+.nevutek-admin [class*='outline-n-brand'] {
+  outline-color: var(--nevutek-ink) !important;
+}
+.nevutek-admin [class*='ring-n-brand'] {
+  --tw-ring-color: var(--nevutek-ink) !important;
+}
+/* administrate's own `.button` (primary actions) is Chatwoot blue (#1F93FF)
+ * from a separate stylesheet — override it directly in the console scope.
+ * Content links (Edit) are already neutral and "Destroy" keeps its red, so
+ * only the filled button and pagination accents are rebranded here. */
+.nevutek-admin .button {
+  background-color: var(--nevutek-ink) !important;
+  border-color: var(--nevutek-ink) !important;
+  color: #fff !important;
+}
+.nevutek-admin .button:hover,
+.nevutek-admin .button:focus {
+  background-color: #000 !important;
+  border-color: #000 !important;
+}
+.nevutek-admin .pagination a[aria-current],
+.nevutek-admin .pagination .current {
+  background-color: var(--nevutek-ink) !important;
+  border-color: var(--nevutek-ink) !important;
+}

@@ -1,0 +1,60 @@
+# NevuTek — local production-style stack to preview the branded image.
+#
+# Usage (from repo root, after building the image):
+#   docker build -f nevutek-overlay/Dockerfile -t nevutek-chatwoot:v4.11.2 .
+#   docker compose -f nevutek-overlay/docker-compose.local.yml up -d
+#   open http://localhost:3000
+#
+# First boot runs db:chatwoot_prepare (create + migrate + seed). Give it ~1 min.
+
+x-app: &app
+  image: nevutek-chatwoot:v4.11.2
+  environment: &app-env
+    - SECRET_KEY_BASE=a6d7ba6505c137f00b7cef7fc279d620d7007ba02c030a1fde2a96b8d7e5c0cc5d47a2acf00f3e013045457a7c5e72eca13b0f2805bb694f8db780dbe11ea8ab
+    - RAILS_ENV=production
+    - NODE_ENV=production
+    - INSTALLATION_ENV=docker
+    - RAILS_SERVE_STATIC_FILES=true
+    - FRONTEND_URL=http://localhost:3001
+    - POSTGRES_HOST=postgres
+    - POSTGRES_USERNAME=postgres
+    - POSTGRES_PASSWORD=nevutek
+    - POSTGRES_DATABASE=chatwoot
+    - REDIS_URL=redis://redis:6379
+    - RAILS_LOG_TO_STDOUT=true
+    - ENABLE_ACCOUNT_SIGNUP=true
+  depends_on:
+    - postgres
+    - redis
+
+services:
+  rails:
+    <<: *app
+    ports:
+      - '3001:3000'
+    entrypoint: docker/entrypoints/rails.sh
+    command: ['sh', '-c', 'bundle exec rails db:chatwoot_prepare && bundle exec rails s -p 3000 -b 0.0.0.0']
+
+  sidekiq:
+    <<: *app
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=chatwoot
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=nevutek
+    volumes:
+      - nevutek_postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    volumes:
+      - nevutek_redis:/data
+
+volumes:
+  nevutek_postgres:
+  nevutek_redis:

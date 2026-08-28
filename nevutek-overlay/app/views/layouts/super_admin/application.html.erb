@@ -1,0 +1,36 @@
+<%#
+# Application Layout (NevuTek overlay)
+#
+# Copy of Chatwoot's Administrate layout with two branding changes:
+#   - title uses "Nevutek" instead of the `application_title` helper ("Chatwoot")
+#   - <body> carries a `nevutek-admin` class so the NevuTek theme can scope
+#     the super-admin console restyle without touching the main app.
+# Re-sync this file if Chatwoot changes its super-admin layout upstream.
+%>
+
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" class="w-full h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="ROBOTS" content="NOODP">
+  <meta name="viewport" content="initial-scale=1">
+  <title>
+    <%= content_for(:title) %> - Nevutek
+  </title>
+  <%= render "stylesheet" %>
+  <%= vite_client_tag %>
+  <%= vite_javascript_tag 'superadmin' %>
+  <%= csrf_meta_tags %>
+</head>
+<body class="antialiased w-full h-full nevutek-admin">
+  <%= render "icons" %>
+  <div class="flex w-full h-full">
+    <%= render "navigation" -%>
+    <main class="w-full overflow-auto" role="main">
+      <%= render "flashes" -%>
+      <%= yield %>
+    </main>
+  </div>
+  <%= render "javascript" %>
+</body>
+</html>
